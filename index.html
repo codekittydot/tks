@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Siddara Betta Trek - Registration</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #ffd6eb;
+      margin: 0;
+      padding: 0;
+    }
+    .form-container {
+      width: 420px;
+      background: #fff0f7;
+      margin: 40px auto;
+      padding: 25px;
+      border-radius: 20px;
+      box-shadow: 0 0 20px rgba(255, 105, 180, 0.7);
+      border: 3px solid #ff69b4;
+      position: relative;
+    }
+    .form-container:before {
+      content: "🎀";
+      font-size: 30px;
+      position: absolute;
+      top: -20px;
+      left: 45%;
+    }
+    h2 {
+      text-align: center;
+      color: #ff1493;
+      margin-bottom: 20px;
+    }
+    label {
+      font-weight: bold;
+      color: #333;
+      display: block;
+      margin: 10px 0 5px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid #ff69b4;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #ff1493;
+      box-shadow: 0 0 10px rgba(255, 20, 147, 0.4);
+    }
+    .btn {
+      background: #ff69b4;
+      color: white;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      width: 100%;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .btn:hover { background: #ff1493; }
+    .hidden { display: none; }
+    .note, .desc {
+      font-size: 13px;
+      color: #444;
+      margin-top: 10px;
+      text-align: center;
+    }
+    .loading {
+      text-align: center;
+      color: #ff1493;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    /* Popup Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content {
+      background: #fff;
+      padding: 20px 30px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 0 15px rgba(0,0,0,0.3);
+      max-width: 350px;
+      animation: popup 0.3s ease-out;
+    }
+    .modal-content h3 {
+      color: green;
+      margin-bottom: 10px;
+    }
+    @keyframes popup {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="form-container">
+    <h2>SIDDARA BETTA TREK</h2>
+    <form id="trekForm" method="POST" name="google-sheet" enctype="multipart/form-data">
+      <label for="regno">Registration No</label>
+      <input type="text" name="regno" placeholder="Enter Registration Number" required />
+
+      <label for="fullname">Full Name</label>
+      <input type="text" name="fullname" placeholder="Enter your full name" required />
+
+      <label for="mobile">Mobile Number</label>
+      <input type="tel" name="mobile" placeholder="10-digit mobile number" pattern="[0-9]{10}" maxlength="10" required />
+
+      <label for="guardian">Parent/Guardian Number</label>
+      <input type="tel" name="emergency" placeholder="Guardian/parent number" pattern="[0-9]{10}" maxlength="10" required />
+
+      <label for="year">Year</label>
+      <select name="year" required>
+        <option value="">-- Select Year --</option>
+        <option>1st year</option>
+        <option>2nd year</option>
+        <option>3rd year</option>
+      </select>
+
+      <label for="course">Course</label>
+      <select name="course" required>
+        <option value="">-- Select Course --</option>
+        <option>BCA</option>
+        <option>BBA</option>
+        <option>BCom</option>
+        <option>BA</option>
+      </select>
+
+      <label for="section">Section</label>
+      <select name="section" required>
+        <option value="">-- Select Section --</option>
+        <option>A</option>
+        <option>B</option>
+        <option>C</option>
+        <option>D</option>
+        <option>E</option>
+      </select>
+
+      <label for="payment">Payment Mode</label>
+      <select name="payment" id="payment" required onchange="togglePayment()">
+        <option value="">-- Select Payment Mode --</option>
+        <option value="online">Online</option>
+        <option value="cash">Cash</option>
+      </select>
+
+      <!-- Online Section -->
+      <div id="screenshotDiv" class="hidden">
+        <p class="desc">📌 Please pay the amount to the QR sent in the group,<br> upload your payment screenshot below and then register.</p>
+        <label for="paymentScreenshot">Upload Payment Screenshot</label>
+        <input type="file" name="paymentScreenshot" id="paymentScreenshot" accept="image/*" />
+      </div>
+
+      <!-- Cash Note -->
+      <div id="cashNote" class="hidden">
+        <p class="desc">💵 Please pay ₹380 directly to the nayan(9739946110) before the trek.</p>
+      </div>
+
+      <!-- Submit -->
+      <div class="submit-section">
+        <button type="submit" class="btn">🎀 REGISTER NOW 🎀</button>
+        <p class="note">
+          ✅ Online payments will be verified by the coordinator.<br>
+          ✅ Cash payments must be handed over separately.
+        </p>
+        <p id="loadingMsg" class="loading hidden">⏳ Please wait...</p>
+      </div>
+    </form>
+  </div>
+
+  <!-- Popup Modal -->
+  <div id="successModal" class="modal">
+    <div class="modal-content">
+      <h3 id="modalMsg">✅ Registered successfully!</h3>
+      <p>Thank you for registering.</p>
+    </div>
+  </div>
+
+<script>
+  const scriptURL = "https://script.google.com/macros/s/AKfycbwgPCZveXTEfbgKa4rifM_gR6ibVUNxV-xqo4w4QtpV2EI5ndAqMchypSjhU7izaJYVCg/exec"; // <-- replace with your Apps Script URL
+
+  document.getElementById("trekForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    // Show loading instantly
+    document.getElementById("loadingMsg").classList.remove("hidden");
+
+    const form = e.target;
+    const formData = new FormData(form);
+
+    // Handle file (screenshot)
+    const file = formData.get("paymentScreenshot");
+    let base64File = "";
+
+    if (file && file.size > 0) {
+      base64File = await toBase64(file);
+    }
+
+    const data = {
+      regno: formData.get("regno"),
+      fullname: formData.get("fullname"),
+      mobile: formData.get("mobile"),
+      emergency: formData.get("emergency"),
+      year: formData.get("year"),
+      course: formData.get("course"),
+      section: formData.get("section"),
+      payment: formData.get("payment"),
+      screenshot: base64File
+    };
+
+    // Send to Google Apps Script
+    fetch(scriptURL, {
+      method: "POST",
+      body: JSON.stringify(data)
+    })
+    .then((res) => res.text())
+    .then(() => {
+      document.getElementById("loadingMsg").classList.add("hidden");
+
+      const modal = document.getElementById("successModal");
+      const msg = document.getElementById("modalMsg");
+
+      if (data.payment === "cash") {
+        msg.innerText = "✅ Registered successfully! Please pay ₹380 to the coordinator.";
+      } else {
+        msg.innerText = "✅ Registered successfully! Payment screenshot received and will be verified.";
+      }
+
+      modal.style.display = "flex"; // show popup
+
+      // Auto close after 4 sec
+      setTimeout(() => {
+        modal.style.display = "none";
+      }, 4000);
+
+      form.reset();
+      togglePayment();
+    })
+    .catch((err) => {
+      alert("Error: " + err);
+      document.getElementById("loadingMsg").classList.add("hidden");
+    });
+  });
+
+  function toBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = (error) => reject(error);
+    });
+  }
+
+  function togglePayment() {
+    const payment = document.getElementById("payment").value;
+    document.getElementById("screenshotDiv").classList.add("hidden");
+    document.getElementById("cashNote").classList.add("hidden");
+
+    if (payment === "online") {
+      document.getElementById("screenshotDiv").classList.remove("hidden");
+      document.getElementById("paymentScreenshot").required = true;
+    } else if (payment === "cash") {
+      document.getElementById("cashNote").classList.remove("hidden");
+      document.getElementById("paymentScreenshot").required = false;
+    }
+  }
+</script>
+</body>
+</html>
